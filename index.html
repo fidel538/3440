@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>William Food and Beverages - Ordering System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-content">
+                <h1 class="logo">🍔 William Food & Beverages</h1>
+                <div class="nav-buttons">
+                    <button id="customerBtn" class="nav-button active" onclick="switchMode('customer')">Customer</button>
+                    <button id="adminBtn" class="nav-button" onclick="switchMode('admin')">Admin</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Customer Mode -->
+        <div id="customerMode" class="mode-container active">
+            <div class="customer-header">
+                <h2>Browse and Order</h2>
+                <div class="cart-info">
+                    <span>Cart Items: <strong id="cartCount">0</strong></span>
+                </div>
+            </div>
+
+            <div class="menu-container">
+                <div id="menuGrid" class="menu-grid">
+                    <!-- Menu items will be populated here -->
+                </div>
+            </div>
+
+            <!-- Shopping Cart -->
+            <div class="cart-section">
+                <h3>Your Order</h3>
+                <div id="cartItems" class="cart-items">
+                    <p class="empty-cart">Your cart is empty</p>
+                </div>
+                <div class="cart-total">
+                    <strong>Total: $<span id="cartTotal">0.00</span></strong>
+                </div>
+                <button id="checkoutBtn" class="checkout-btn" onclick="checkout()">Place Order</button>
+            </div>
+        </div>
+
+        <!-- Admin Mode -->
+        <div id="adminMode" class="mode-container">
+            <div class="admin-header">
+                <h2>Manage Menu Items</h2>
+                <button class="add-item-btn" onclick="openAddItemModal()">+ Add New Item</button>
+            </div>
+
+            <div class="admin-content">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsTable">
+                        <!-- Items will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Adding/Editing Items -->
+    <div id="itemModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeItemModal()">&times;</span>
+            <h2 id="modalTitle">Add New Item</h2>
+            <form id="itemForm" onsubmit="saveItem(event)">
+                <input type="hidden" id="itemId">
+                
+                <label for="itemName">Item Name:</label>
+                <input type="text" id="itemName" required placeholder="e.g., Hamburger">
+                
+                <label for="itemCategory">Category:</label>
+                <select id="itemCategory" required>
+                    <option value="">Select Category</option>
+                    <option value="Food">Food</option>
+                    <option value="Beverage">Beverage</option>
+                    <option value="Dessert">Dessert</option>
+                </select>
+                
+                <label for="itemPrice">Price:</label>
+                <input type="number" id="itemPrice" step="0.01" required placeholder="9.99">
+                
+                <label for="itemDescription">Description:</label>
+                <textarea id="itemDescription" placeholder="Item description"></textarea>
+                
+                <div class="modal-buttons">
+                    <button type="submit" class="save-btn">Save Item</button>
+                    <button type="button" class="cancel-btn" onclick="closeItemModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Confirmation Modal -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <h2>Order Confirmed!</h2>
+            <p id="confirmMessage"></p>
+            <button class="confirm-btn" onclick="closeConfirmModal()">Continue Shopping</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
