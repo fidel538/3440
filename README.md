@@ -1,103 +1,205 @@
-# William Food and Beverages - Ordering System
+# Messaging System with Voice Notes
 
-A modern web-based ordering system for the "William Food and Beverages" restaurant, featuring both customer and admin interfaces.
+A full-featured real-time messaging application with voice note support.
 
 ## Features
 
-### 🛒 Customer Features
-- **Browse Menu**: View all available food and beverage items with descriptions and prices
-- **Add to Cart**: Easily add items to your shopping cart
-- **Manage Orders**: View cart, update quantities, and remove items
-- **Place Orders**: Complete checkout with order confirmation
-- **Responsive Design**: Works seamlessly on desktop, tablet, and mobile devices
+- **Text Messaging**: Send and receive text messages instantly
+- **Voice Notes**: Record, send, and play voice messages
+- **Real-time Communication**: WebSocket-based real-time messaging
+- **User Authentication**: Secure login with JWT tokens
+- **Message History**: Persistent message storage
+- **User Status**: Online/offline status tracking
+- **Read Receipts**: Know when messages are read
 
-### 👨‍💼 Admin Features
-- **Manage Menu Items**: Add, edit, and delete food and beverage items
-- **Edit Food Details**: Update item names, categories, prices, and descriptions
-- **Real-time Updates**: Changes reflect immediately in the customer menu
-- **Data Persistence**: All data is saved in browser's local storage
+## Tech Stack
 
-## Design
-- **Red Background Theme**: Eye-catching red color scheme (#8b0000, #c41e3a, #dc143c)
-- **User-friendly Interface**: Clean, modern design with intuitive navigation
-- **Modal Dialogs**: For seamless add/edit and confirmation flows
+### Backend
+- Node.js with Express
+- MongoDB for data storage
+- Socket.io for real-time communication
+- JWT for authentication
+
+### Frontend
+- React with TypeScript
+- Socket.io Client
+- Axios for HTTP requests
+- Web Audio API for voice recording
+
+## Project Structure
+
+```
+messaging-system/
+├── backend/
+│   ├── src/
+│   │   ├── models/
+│   │   │   ├── User.js
+│   │   │   ├── Message.js
+│   │   │   └── Conversation.js
+│   │   ├── controllers/
+│   │   │   ├── authController.js
+│   │   │   ├── messageController.js
+│   │   │   └── voiceNoteController.js
+│   │   ├── routes/
+│   │   │   ├── auth.js
+│   │   │   ├── messages.js
+│   │   │   └── voiceNotes.js
+│   │   ├── middleware/
+│   │   │   └── auth.js
+│   │   └── socket/
+│   │       └── socketEvents.js
+│   ├── .env.example
+│   ├── server.js
+│   ├── package.json
+│   └── Dockerfile
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ChatWindow.tsx
+│   │   │   └── VoiceRecorder.tsx
+│   │   ├── services/
+│   │   │   ├── api.ts
+│   │   │   └── socket.ts
+│   │   ├── hooks/
+│   │   │   ├── useAuth.ts
+│   │   │   └── useVoiceRecorder.ts
+│   │   ├── App.tsx
+│   │   ├── App.css
+│   │   ├── index.tsx
+│   │   └── index.css
+│   ├── public/
+│   │   └── index.html
+│   ├── .env.example
+│   ├── package.json
+│   ├── Dockerfile
+│   └── tsconfig.json
+├── docker-compose.yml
+└── .gitignore
+```
 
 ## Getting Started
 
-1. Open `index.html` in a web browser
-2. **As a Customer**: 
-   - Browse items in the customer mode (default)
-   - Click "Add to Cart" to add items
-   - View your cart and adjust quantities
-   - Click "Place Order" to complete your purchase
+### Prerequisites
+- Node.js (v16+)
+- MongoDB
+- npm or yarn
 
-3. **As an Admin**:
-   - Click the "Admin" button in the navigation
-   - Click "+ Add New Item" to create new menu items
-   - Click "Edit" to modify existing items
-   - Click "Delete" to remove items from the menu
+### Local Development
 
-## File Structure
-
-```
-.
-├── index.html      # Main HTML file with structure and modals
-├── styles.css      # Red-themed styling and responsive design
-├── script.js       # JavaScript functionality and data management
-└── README.md       # This file
+1. **Backend Setup**
+```bash
+cd backend
+npm install
+cp .env.example .env
+# Update .env with your configuration
+npm run dev
 ```
 
-## Technologies Used
+2. **Frontend Setup** (in another terminal)
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm start
+```
 
-- **HTML5**: Semantic markup
-- **CSS3**: Modern styling with flexbox and grid
-- **Vanilla JavaScript**: No dependencies, pure JS functionality
-- **localStorage**: Browser-based data persistence
+The application will be available at `http://localhost:3000`
 
-## Data Storage
+### Docker Setup
 
-All data is stored in the browser's `localStorage`:
-- Menu items: `williamFoodBeverages`
-- Shopping cart: `williamCart`
+```bash
+docker-compose up -d
+```
 
-The system includes default menu items that will populate on first load.
+Access the application at `http://localhost:3000`
 
-## Default Menu Items
+## API Endpoints
 
-- Classic Hamburger - $8.99
-- Cheese Pizza - $12.99
-- Coca-Cola - $2.99
-- Fresh Salad - $7.99
-- Iced Tea - $2.49
-- Chocolate Cake - $5.99
+### Authentication
+- `POST /api/auth/register` - Register a new user
+- `POST /api/auth/login` - Login user
+- `GET /api/auth/me` - Get current user
 
-## Features Highlights
+### Messages
+- `POST /api/messages` - Send a text message
+- `GET /api/messages/:receiverId` - Get message history
+- `GET /api/messages/conversations` - Get all conversations
+- `PUT /api/messages/:messageId/read` - Mark message as read
+- `DELETE /api/messages/:messageId` - Delete a message
 
-✅ No backend required - runs entirely in the browser  
-✅ Persistent data storage  
-✅ Responsive mobile design  
-✅ Modal dialogs for better UX  
-✅ Real-time cart updates  
-✅ Smooth animations and transitions  
-✅ Professional red color scheme  
+### Voice Notes
+- `POST /api/voice-notes` - Upload voice note
+- `GET /api/voice-notes/:filename` - Download voice note
+- `DELETE /api/voice-notes/:messageId` - Delete voice note
 
-## Browser Compatibility
+## WebSocket Events
 
-Works on all modern browsers:
-- Chrome
-- Firefox
-- Safari
-- Edge
+### Client → Server
+- `user:join` - User comes online
+- `message:send` - Send a text message
+- `voice-note:send` - Send a voice note
+- `message:read` - Mark message as read
+- `user:typing` - User is typing
+- `user:stop-typing` - User stopped typing
+
+### Server → Client
+- `message:receive` - Receive a message
+- `message:sent` - Message delivered confirmation
+- `user:status-changed` - User online/offline status
+- `user:typing` - Someone is typing
+- `user:stop-typing` - Someone stopped typing
+- `message:read-receipt` - Message read confirmation
+
+## Environment Variables
+
+### Backend (.env)
+```
+PORT=5000
+MONGODB_URI=mongodb://localhost:27017/messaging-system
+JWT_SECRET=your_jwt_secret_key_here
+NODE_ENV=development
+CORS_ORIGIN=http://localhost:3000
+VOICE_NOTES_DIR=./uploads/voice-notes
+MAX_VOICE_NOTE_SIZE=5242880
+```
+
+### Frontend (.env)
+```
+REACT_APP_API_URL=http://localhost:5000/api
+REACT_APP_SOCKET_URL=http://localhost:5000
+```
+
+## Usage
+
+1. **Register** a new account
+2. **Login** with your credentials
+3. **Select a contact** to start messaging
+4. **Send messages** via text or voice notes
+5. **Voice Recording**: Click the microphone icon and record your message
+6. **Playback**: Click the play button on voice notes to listen
+
+## Security Features
+
+- JWT-based authentication
+- Password hashing with bcryptjs
+- CORS protection
+- Input validation
+- Protected API routes
+- File upload security with multer
 
 ## Future Enhancements
 
-- User authentication
-- Payment integration
-- Order history tracking
-- Email notifications
-- Inventory management
-- Multiple restaurant locations support
+- [ ] Group conversations
+- [ ] Message search functionality
+- [ ] User profiles with avatars
+- [ ] Message reactions/emojis
+- [ ] End-to-end encryption
+- [ ] Message forwarding
+- [ ] Video calls
+- [ ] Image sharing
+- [ ] Message pinning
+- [ ] User blocking
 
----
+## License
 
-Enjoy using William Food and Beverages! 🍔🍕
+ISC
