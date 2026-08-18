@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Organization Manager</title>
+  <style>
+    :root { --brown: #8B5E3C; --light: #F7EFE6; }
+    body { margin:0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background: linear-gradient(180deg,var(--brown), #5f3d2a); color: var(--light); }
+    .container { max-width:900px; margin:24px auto; padding:24px; background: rgba(255,255,255,0.03); border-radius:8px; }
+    h1 { margin:0 0 12px 0; }
+    .row { display:flex; gap:16px; }
+    .column { flex:1; }
+    .card { background: rgba(0,0,0,0.15); padding:12px; border-radius:6px; margin-bottom:12px; }
+    label { display:block; font-size:14px; margin-bottom:4px; }
+    input, textarea { width:100%; padding:8px; border-radius:6px; border:1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.02); color: var(--light); }
+    button { background: #6b4a37; color: var(--light); border: none; padding:8px 12px; border-radius:6px; cursor:pointer; }
+    ul { padding-left:18px; }
+    .muted { color: rgba(255,255,255,0.7); font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Organization Manager</h1>
+    <p class="muted">View how an organization is run (structure & processes) and its background/history. Theme: brown.</p>
+
+    <div class="row">
+      <div class="column">
+        <div class="card">
+          <h3>Create Organization</h3>
+          <label>Name <input id="name" /></label>
+          <label>Founded <input id="founded" placeholder="YYYY or date" /></label>
+          <label>Description <textarea id="description"></textarea></label>
+          <label>Structure (comma-separated role:person pairs) <input id="structure" placeholder="CEO:Alice,CTO:Bob" /></label>
+          <label>Processes (comma-separated) <input id="processes" placeholder="Sales process,Onboarding" /></label>
+          <div style="margin-top:8px;"><button id="createBtn">Create</button></div>
+        </div>
+
+        <div class="card">
+          <h3>Organizations</h3>
+          <div id="orgList">Loading...</div>
+        </div>
+      </div>
+
+      <div class="column">
+        <div class="card">
+          <h3 id="detailTitle">Select an organization</h3>
+          <div id="detail">No org selected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function fetchOrgs() {
+      const res = await fetch('/api/orgs');
+      return res.json();
+    }
+
+    function renderStructure(structure) {
+      if (!structure || structure.length === 0) return '<em class="muted">No structure provided</em>';
+      return '<ul>' + structure.map(s => `<li><strong>${escapeHtml(s.role)}</strong>: ${escapeHtml(s.person)}</li>`).join('') + '</ul>';
+    }
+
+    function renderProcesses(processes) {
+      if (!processes || processes.length === 0) return '<em class="muted">No processes provided</em>';
+      return '<ul>' + processes.map(p => `<li>${escapeHtml(p)}</li>`).join('') + '</ul>';
+    }
+
+    function escapeHtml(s){ if(!s) return ''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    async function load() {
+      const orgs = await fetchOrgs();
+      const container = document.getElementById('orgList');
+      if (orgs.length === 0) container.innerHTML = '<div class="muted">No organizations yet</div>';
+      else container.innerHTML = orgs.map(o => `<div style="margin-bottom:8px;"><strong>${escapeHtml(o.name)}</strong> <button data-id="${o.id}" class="viewBtn">View</button></div>`).join('');
+      document.querySelectorAll('.viewBtn').forEach(b => b.addEventListener('click', async (e) => {
+        const id = e.target.getAttribute('data-id');
+        const r = await fetch(`/api/orgs/${id}`);
+        if (!r.ok) return alert('Failed to load');
+        const org = await r.json();
+        document.getElementById('detailTitle').textContent = org.name;
+        document.getElementById('detail').innerHTML = `
+          <p><strong>Founded:</strong> ${escapeHtml(org.founded)}</p>
+          <p>${escapeHtml(org.description)}</p>
+          <h4>Structure</h4>
+          ${renderStructure(org.structure)}
+          <h4>Processes</h4>
+          ${renderProcesses(org.processes)}
+        `;
+      }));
+    }
+
+    document.getElementById('createBtn').addEventListener('click', async () => {
+      const name = document.getElementById('name').value;
+      const founded = document.getElementById('founded').value;
+      const description = document.getElementById('description').value;
+      const structureRaw = document.getElementById('structure').value;
+      const processesRaw = document.getElementById('processes').value;
+      const structure = structureRaw.split(',').map(s=>s.trim()).filter(Boolean).map(pair=>{
+        const [role, person] = pair.split(':').map(x=>x.trim());
+        return { role: role || '', person: person || '' };
+      });
+      const processes = processesRaw.split(',').map(s=>s.trim()).filter(Boolean);
+      const res = await fetch('/api/orgs', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ name, founded, description, structure, processes }) });
+      if (!res.ok) return alert('Failed to create');
+      document.getElementById('name').value=''; document.getElementById('description').value=''; document.getElementById('founded').value=''; document.getElementById('structure').value=''; document.getElementById('processes').value='';
+      await load();
+    });
+
+    load();
+  </script>
+</body>
+</html>
